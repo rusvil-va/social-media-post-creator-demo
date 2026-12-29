@@ -105,3 +105,17 @@ The browser only ever talks to `/api/sheets`, `/api/n8n/text`, `/api/n8n/image`,
 - **Change the password gate to per-user auth later:** swap `lib/auth.ts` for NextAuth.js. The middleware contract (`verifySessionToken`) is the only thing the rest of the app cares about.
 - **Tweak the UI:** edit `public/script.js` and `public/styles.css` directly — they're the same files you started with.
 - **Session lifetime:** change `SESSION_TTL_MS` in `lib/auth.ts` (default 7 days).
+
+## n8n workflows
+
+| File | What it does |
+| --- | --- |
+| `n8n/1-text.json` | Writes the post text with Claude |
+| `n8n/2-image-video.json` | Creates images with Gemini and uploads them to GoHighLevel |
+| `n8n/3-publish.json` | Publishes through GoHighLevel and logs the post in Google Sheets |
+
+These are demo copies: keys, IDs, saved test data and credentials are removed. After importing, replace every `change-to-…` value, add your own credentials, and put your webhook addresses in the app's environment variables.
+
+## Apps Script
+
+`apps-script/Code.gs` returns your posting sheet to the app. Add it under **Extensions → Apps Script**, set `APP_PASSWORD` in the script properties, deploy it as a web app, and use `…/exec?key=YOUR_PASSWORD` as `SHEETS_WEBAPP_URL`. Keep the sheet itself restricted.

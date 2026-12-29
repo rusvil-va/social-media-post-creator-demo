@@ -1,0 +1,768 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "change-to-platform-publish",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "https://change-to-your-app-domain"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -3104,
+        864
+      ],
+      "id": "18af07f5-b23f-43cb-90ce-96f032b7b2f2",
+      "name": "Webhook - publish content from step 1"
+    },
+    {
+      "parameters": {
+        "url": "=https://services.leadconnectorhq.com/social-media-posting/{{ $json.body.ghlLocationId }}/accounts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.body.ghlApiKey }}"
+            },
+            {
+              "name": "version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2512,
+        736
+      ],
+      "id": "d11c7b6e-2f07-48a0-896d-993978e2b351",
+      "name": "Get page accountID"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results.accounts",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -2288,
+        736
+      ],
+      "id": "843ea2ae-223c-42f9-9fc6-600545b13a26",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1696,
+        800
+      ],
+      "id": "c02e6950-a311-409a-8093-ffe8dc88251b",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1024,
+        880
+      ],
+      "id": "d43da4c4-87d3-4d66-81df-f9c66757b72a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "results.accounts",
+              "renameField": true,
+              "outputFieldName": "accountID"
+            },
+            {
+              "fieldToAggregate": "body.content",
+              "renameField": true,
+              "outputFieldName": "summary"
+            },
+            {
+              "fieldToAggregate": "body.image"
+            },
+            {
+              "fieldToAggregate": "body.ghlLocationId"
+            },
+            {
+              "fieldToAggregate": "body.ghlApiKey"
+            },
+            {
+              "fieldToAggregate": "body.pageTitle"
+            },
+            {
+              "fieldToAggregate": "body.platform"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        880
+      ],
+      "id": "24f47c38-6b1d-4077-ba89-31331e1496ae",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1a5c229-2c1d-476d-9df7-c37277ad7985",
+              "leftValue": "={{ $json['results.accounts'].id }}",
+              "rightValue": "={{ $('Webhook - publish content from step 1').item.json.body.metaPageId.toString() }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1456,
+        800
+      ],
+      "id": "948144ec-461f-4b35-b6fe-9227c0b49cf7",
+      "name": "If - choose specific accountID"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17b8af5d-acf7-4f52-87eb-6b35d03de27e",
+              "name": "results.accounts",
+              "value": "={{ $json['results.accounts'].id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1248,
+        800
+      ],
+      "id": "45c90159-8e7a-4820-8db1-81b679fa809d",
+      "name": "Set AccountID"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "032feff6-d092-4fbf-865b-2dd2c9ec91be",
+              "leftValue": "={{ $json.image }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ac805669-af1c-48a1-ba2f-5b51c4271c6b",
+              "leftValue": "={{ $json.video }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        880
+      ],
+      "id": "f3342343-726f-4ec8-8ca9-2d5d340d3244",
+      "name": "If - contains image or video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/social-media-posting/change-to-ghl-location-id/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer change-to-ghl-private-integration-token"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountIds\": [\n    {{ JSON.stringify($json.accountID[0].i) }}\n  ],\n  \"summary\": {{ JSON.stringify($json.summary[0]) }},\n  \"media\": [],\n  \"status\": \"published\",\n  \"type\": \"post\",\n  \"postApprovalDetails\": {\n    \"approvalStatus\": \"approved\"\n  },\n  \"userId\": \"change-to-ghl-user-id3\",\n  \"mediaOptimization\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -256,
+        1136
+      ],
+      "id": "ed3be376-5adb-4d9c-8f24-3a3b9cf74add",
+      "name": "post to fb via ghl1 - text only"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "032feff6-d092-4fbf-865b-2dd2c9ec91be",
+              "leftValue": "={{ $json.image }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        720
+      ],
+      "id": "ef4d8f3b-74b3-450f-8f56-c06b40f81146",
+      "name": "If - contains IMAGE"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/social-media-posting/{{ $json.ghlLocationId }}/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $json.ghlApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountIds\": \n    {{ JSON.stringify($json.accountID) }},\n  \"summary\": {{ JSON.stringify($json.summary[0]) }},\n  \"media\": [\n    {\n      \"url\": {{ JSON.stringify($json.image[0]) }},\n      \"type\": \"image/png\"\n    }\n  ],\n  \"status\": \"published\",\n  \"type\": \"post\",\n  \"postApprovalDetails\": {\n    \"approvalStatus\": \"approved\"\n  },\n  \"userId\": \"change-to-ghl-user-id3\",\n  \"mediaOptimization\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        160
+      ],
+      "id": "24e2ae96-d7cc-4cec-aceb-e9a4262d035e",
+      "name": "post to fb via ghl  - with VIDEO"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/social-media-posting/{{ $json.ghlLocationId }}/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.ghlApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"accountIds\": \n    {{ JSON.stringify($json.accountID) }}\n  ,\n  \"summary\": {{ JSON.stringify($json.summary[0]) }},\n  \"media\": [\n    {\n      \"url\": {{ JSON.stringify($json.image[0]) }},\n      \"type\": \"image/png\"\n    }\n  ],\n  \"status\": \"published\",\n  \"type\": \"post\",\n  \"postApprovalDetails\": {\n    \"approvalStatus\": \"approved\"\n  },\n  \"userId\": \"change-to-ghl-user-id3\",\n  \"mediaOptimization\": true\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b0c60e09-2f2e-48e4-8727-e91147f57c72",
+      "name": "post to SocMed via ghl  - with IMAGE"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/social-media-posting/{{ $('If - contains IMAGE').item.json.ghlLocationId }}/posts/list",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('If - contains IMAGE').item.json.ghlApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"type\": \"published\",\n  \"accounts\": \"{{ $('If - contains IMAGE').item.json.accountID[0] }}\",\n  \"skip\": \"0\",\n  \"limit\": \"1\",\n  \"fromDate\": \"{{ new Date(new Date($json.headers.date).getTime() - 600000).toISOString() }}\",\n  \"toDate\": \"{{ new Date(new Date($json.headers.date).getTime() + 600000).toISOString() }}\",\n  \"includeUsers\": \"false\",\n  \"postType\": \"post\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        400,
+        0
+      ],
+      "id": "6fdf48f7-d0d0-44cb-8ada-0b7f1f44e37d",
+      "name": "GET POSTS via ghl  - with IMAGE"
+    },
+    {
+      "parameters": {
+        "url": "=https://services.leadconnectorhq.com/social-media-posting/{{ $('If - contains IMAGE').item.json.ghlLocationId }}/posts/{{ $json.body.results.posts[0]._id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('If - contains IMAGE').item.json.ghlApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        640,
+        0
+      ],
+      "id": "aa8019b8-64e4-4613-a1e7-dae7e973fa1c",
+      "name": "GET POST ID via ghl  - with IMAGE"
+    },
+    {
+      "parameters": {
+        "jsCode": "const post = $input.item.json.body.results.post;\nconst platform = post.platform;\nconst postId = post.postId;\nconst accountId = post.accountId;\n\nlet postUrl = null;\n\nswitch(platform) {\n  case 'linkedin':\n    // LinkedIn format: https://www.linkedin.com/feed/update/urn:li:share:ID\n    postUrl = `https://www.linkedin.com/feed/update/${postId}`;\n    break;\n    \n  case 'facebook':\n    // Facebook format: https://www.facebook.com/PAGEID/posts/POSTID\n    // postId format is usually: PAGEID_POSTID\n    if (postId.includes('_')) {\n      const [pageId, fbPostId] = postId.split('_');\n      postUrl = `https://www.facebook.com/${pageId}/posts/${fbPostId}`;\n    } else {\n      postUrl = `https://www.facebook.com/${postId}`;\n    }\n    break;\n    \n  case 'instagram':\n    // Try all possible permalink fields from GHL\n    postUrl =\n      post.shareUrl ||\n      post.postLink ||\n      post.permalink ||\n      post.url ||\n      post.platformData?.permalink ||\n      post.links?.permalink ||\n      null;\n\n    // If no permalink exists, use a safe placeholder\n    if (!postUrl) {\n      postUrl = 'Check https://www.instagram.com';\n    }\n    break;\n    \n  case 'youtube':\n    // YouTube format: https://www.youtube.com/post/POSTID or https://youtu.be/VIDEOID\n    if (post.type === 'video') {\n      postUrl = `https://www.youtube.com/watch?v=${postId}`;\n    } else {\n      postUrl = `https://www.youtube.com/post/${postId}`;\n    }\n    break;\n    \n  case 'twitter':\n  case 'x':\n    // Twitter/X format: https://twitter.com/USERNAME/status/POSTID\n    // You might need to extract username from accountId\n    postUrl = `https://twitter.com/i/web/status/${postId}`;\n    break;\n    \n  case 'tiktok':\n    // TikTok format: https://www.tiktok.com/@username/video/VIDEOID\n    postUrl = `https://www.tiktok.com/@${post.accountId}/video/${postId}`;\n    break;\n    \n  case 'pinterest':\n    // Pinterest format: https://www.pinterest.com/pin/PINID/\n    postUrl = `https://www.pinterest.com/pin/${postId}/`;\n    break;\n    \n  default:\n    postUrl = null;\n}\n\nreturn {\n  postUrl,\n  platform,\n  postId,\n  accountId,\n  publishedAt: post.publishedAt,\n  summary: post.summary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "26fd5637-1444-44c8-9846-01b0ad0ee640",
+      "name": "Get POST URL"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "change-to-your-google-sheet-id",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "change-to-your-tracker-tab-name",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "posting date_time": "={{ new Date($('GET POST ID via ghl  - with IMAGE').item.json.body.results.post.displayDate).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(',', '') }}",
+            "platform": "={{ $json.platform }}",
+            "pageTitle": "={{ $('If - contains IMAGE').item.json.pageTitle.toString() }}",
+            "url": "={{ $json.postUrl }}",
+            "tracking_timestamp": "={{ new Date($now).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(',', '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "posting date_time",
+              "displayName": "posting date_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pageTitle",
+              "displayName": "pageTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tracking_timestamp",
+              "displayName": "tracking_timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "14f6f17a-b615-4ce5-adfd-b5190db091db",
+      "name": "TRACK POST URL"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "24d59aa7-8241-4c04-bcb7-73c11461a597",
+      "name": "Wait - 30 seconds to index"
+    }
+  ],
+  "connections": {
+    "Webhook - publish content from step 1": {
+      "main": [
+        [
+          {
+            "node": "Get page accountID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get page accountID": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If - choose specific accountID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "If - contains image or video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - choose specific accountID": {
+      "main": [
+        [
+          {
+            "node": "Set AccountID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set AccountID": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - contains image or video": {
+      "main": [
+        [
+          {
+            "node": "If - contains IMAGE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "post to fb via ghl1 - text only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - contains IMAGE": {
+      "main": [
+        [
+          {
+            "node": "post to SocMed via ghl  - with IMAGE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "post to fb via ghl  - with VIDEO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "post to SocMed via ghl  - with IMAGE": {
+      "main": [
+        [
+          {
+            "node": "Wait - 30 seconds to index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET POSTS via ghl  - with IMAGE": {
+      "main": [
+        [
+          {
+            "node": "GET POST ID via ghl  - with IMAGE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET POST ID via ghl  - with IMAGE": {
+      "main": [
+        [
+          {
+            "node": "Get POST URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get POST URL": {
+      "main": [
+        [
+          {
+            "node": "TRACK POST URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 30 seconds to index": {
+      "main": [
+        [
+          {
+            "node": "GET POSTS via ghl  - with IMAGE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

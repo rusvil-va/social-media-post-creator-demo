@@ -1,0 +1,1584 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output",
+              "renameField": true,
+              "outputFieldName": "imagePrompt"
+            },
+            {
+              "fieldToAggregate": "['body.forms[0].platform']",
+              "renameField": true,
+              "outputFieldName": "platform"
+            },
+            {
+              "fieldToAggregate": "['body.forms[0].pageTitles']",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "body.forms[0].areas",
+              "renameField": true,
+              "outputFieldName": "location"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        768
+      ],
+      "id": "3cc7b1b0-90f7-4400-a4f3-fc890068977f",
+      "name": "Aggregate - set image prompt"
+    },
+    {
+      "parameters": {
+        "content": "## remove flow for text only; edit image flow, removing text from it",
+        "height": 96
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "917af243-92f5-42cd-8d09-7a17a051342c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-opus-4-5-20251101",
+          "mode": "list",
+          "cachedResultName": "Claude Opus 4.5"
+        },
+        "options": {
+          "thinking": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        944
+      ],
+      "id": "bfa369e0-a1c6-4e0a-ba91-f89dc94694af",
+      "name": "Anthropic Chat Model - main content2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the best possible post that directly answers this request: {{ $json.text }}\nUse this page title as the main focus and context for the content: {{ $json.pageTitle }}\nFully optimize the output for {{ $json.platform }} by adapting tone, character length, formatting, and emoji usage so the post feels native to that platform.\nIMPORTANT: Write in natural plain text. You may use emojis and simple line breaks if appropriate, but avoid markdown symbols, markdown-style headings, or markdown formatting.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        768
+      ],
+      "id": "7fb21cfd-a814-413b-834e-a85d956d7360",
+      "name": "AI Agent - content writer1"
+    },
+    {
+      "parameters": {
+        "content": "## post with image based on content output as prompt",
+        "height": 784,
+        "width": 4064,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        560
+      ],
+      "id": "297f14c8-d89e-40be-b2d9-9f9ed8273a5b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-opus-4-5-20251101",
+          "mode": "list",
+          "cachedResultName": "Claude Opus 4.5"
+        },
+        "options": {
+          "thinking": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        944
+      ],
+      "id": "c007be53-1851-4055-9713-863c09f78808",
+      "name": "Anthropic Chat Model - main content5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a single-sentence Gemini image-generation prompt using {{ $json.imagePrompt }} as the subject and fully optimizing image composition, framing, and aspect ratio and size for {{ $json.platform }}. Output only the prompt, nothing else. Take the actual area mentioned in {{ $json.imagePrompt }},  and {{ $json.pageTitle }} as the main consideration.\nmake sure your final output is text only with no special characters.\nIMPORTANT - OUTPUT ONLY THE PROMPT FOR GEMINI, SKIP INTROS AND UNNECESSARY SENTENCES/CHARACTERS\n",
+        "options": {
+          "systemMessage": "You are the best assistant for writing simple text-only prompt for Gemini api"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1872,
+        768
+      ],
+      "id": "a3b26064-3711-4f99-837d-cc894ee101bb",
+      "name": "AI Agent - Gemini image prompt writer"
+    },
+    {
+      "parameters": {
+        "content": "## post with image based on content output as prompt",
+        "height": 768,
+        "width": 4064,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        1392
+      ],
+      "id": "7a209424-f361-4642-a053-faa0c640ee7e",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c513faf2-448a-4082-b50d-8cfec122c469",
+              "leftValue": "={{ $json.body.forms[0].mediaType }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "12a26a22-1c81-4029-986f-0c66c248112c",
+              "leftValue": "={{ $json.body.forms[0].imagePrompt }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        608
+      ],
+      "id": "cd41eb76-df2b-4835-9dea-621147cc62db",
+      "name": "If - IMAGE prompt is blank and no upload"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const binaryKey = Object.keys(item.binary || {})[0];\n  \n  if (!binaryKey) {\n    throw new Error('No binary data found in item');\n  }\n\n  results.push({\n    json: {\n      mimeType: item.json.mimeType || 'image/png',\n      fileType: item.json.fileType || 'image',\n      fileExtension: item.json.fileExtension || 'png',\n      fileName: item.json.fileName || 'generated-image.png',\n      fileSize: item.json.fileSize || '',\n      id: item.json.id || ''\n    },\n    binary: {\n      data: item.binary[binaryKey]\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3008,
+        768
+      ],
+      "id": "7a1266e6-222c-4fc6-bd52-3d32ffca3518",
+      "name": "Convert image to binary"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.forms[0].pageTitles, body.forms[0].pages, body.forms[0].platforms",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        208
+      ],
+      "id": "0a0a6cce-4d13-45c0-9b5a-b9c7e494cab3",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/medias/upload-file",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.ghlAPIkey }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.pageTitle }}_{{ $now }}.jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "91b7a849-1f04-4a12-a42d-67979c622f2f",
+      "name": "Upload AI generated image to GHL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3424,
+        960
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3024,
+        960
+      ],
+      "id": "6d0fe58a-91e7-43ad-8965-ae50a98b7918",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "candidates[0].content.parts[1].inlineData.data",
+              "renameField": true,
+              "outputFieldName": "data"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].pageTitles\"]",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "body.forms[0].ghlApiKeys",
+              "renameField": true,
+              "outputFieldName": "ghlAPIkey"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].pages\"]",
+              "renameField": true,
+              "outputFieldName": "pageID"
+            }
+          ]
+        },
+        "options": {
+          "includeBinaries": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3232,
+        960
+      ],
+      "id": "75f1d114-a0de-44af-bbb7-8324427fde1a",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "body.forms[0].postPrompt",
+              "renameField": true,
+              "outputFieldName": "text"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].pageTitles\"]",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].platform\"]",
+              "renameField": true,
+              "outputFieldName": "platform"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        864,
+        768
+      ],
+      "id": "f1c51e45-c3a7-46c3-8db7-f147b5183313",
+      "name": "Aggregate - set content prompt variable key4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        608,
+        768
+      ],
+      "id": "ed9d04a8-1f2d-4272-9909-5fbdeaaf8a9b",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.forms[0].metaPageIds, body.forms[0].ghlLocationIds, body.forms[0].ghlApiKeys, body.forms[0].platform",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        320,
+        768
+      ],
+      "id": "e9e2f364-b865-4ea7-b9ca-69ca201cab6e",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "change-to-socmedposting-media",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://change-to-your-app-domain"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1200,
+        208
+      ],
+      "id": "19568b31-f2b9-4497-ae45-b7e48e9a494b",
+      "name": "Webhook from custom ui"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2816,
+        768
+      ],
+      "id": "dbdac1c7-f413-4b82-9bd7-79e89f848d07",
+      "name": "Wait - 30secs"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        576,
+        576
+      ],
+      "id": "b9417862-ffd3-4f49-81cd-6af5f67ae9a5",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c0c97b2-cefc-46fc-a8b2-c02e741e5faa",
+              "name": "url",
+              "value": "={{ String($json.url) }}",
+              "type": "string"
+            },
+            {
+              "id": "bf0248f6-7fd7-465b-9b44-a2ea68f137be",
+              "name": "pageID",
+              "value": "={{ String($json.pageID) }}",
+              "type": "string"
+            },
+            {
+              "id": "a471bd22-b379-4cda-96ff-bc7a2303200d",
+              "name": "pageTitle",
+              "value": "={{ String($json.pageTitle) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3616,
+        960
+      ],
+      "id": "d611fd5f-bfac-4651-9cbf-e8e108194cd7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "pageTitle",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "pageID",
+              "renameField": true,
+              "outputFieldName": "pageID"
+            },
+            {
+              "fieldToAggregate": "url",
+              "renameField": true,
+              "outputFieldName": "url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3616,
+        784
+      ],
+      "id": "fa57417a-b56e-4c82-94aa-4242f136aa8c",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3424,
+        784
+      ],
+      "id": "33043a89-06f3-4887-ae88-64c435b8d92d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "description": "Call this to simply the output for Gemini prompt requirement",
+        "jsCode": "return String(query || \"\")\n  .replace(/[^\\x00-\\x7F]/g, \"\")\n  .replace(/[^a-zA-Z0-9 ]/g, \"\")\n  .replace(/\\s+/g, \" \")\n  .trim();\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1920,
+        944
+      ],
+      "id": "01d6b276-67e0-4cbf-bde2-21bf7523599a",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-opus-4-5-20251101",
+          "mode": "list",
+          "cachedResultName": "Claude Opus 4.5"
+        },
+        "options": {
+          "thinking": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1584,
+        1792
+      ],
+      "id": "afb3df6c-80b8-4c91-ab6b-6867cf296890",
+      "name": "Anthropic Chat Model - main content11"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.imagePrompt) }}\npage title: {{ JSON.stringify($json.pageTitle) }}\noptimize and resize to fit for this platform: {{ JSON.stringify($json.platform) }}\nexpectation: your output will always be clear to follow for Gemini image generation api\nIMPORTANT - OUTPUT ONLY THE PROMPT FOR GEMINI, SKIP INTROS AND UNNECESSARY SENTENCES/CHARACTERS",
+        "options": {
+          "systemMessage": "={{ JSON.stringify($json.text) }}\nYour output will always be used as input for Gemini image generation"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1664,
+        1616
+      ],
+      "id": "123dff0a-ef45-40e4-93ea-81e09dbb5f3c",
+      "name": "AI Agent - Gemini image prompt writer2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const binaryKey = Object.keys(item.binary || {})[0];\n  \n  if (!binaryKey) {\n    throw new Error('No binary data found in item');\n  }\n\n  results.push({\n    json: {\n      mimeType: item.json.mimeType || 'image/png',\n      fileType: item.json.fileType || 'image',\n      fileExtension: item.json.fileExtension || 'png',\n      fileName: item.json.fileName || 'generated-image.png',\n      fileSize: item.json.fileSize || '',\n      id: item.json.id || ''\n    },\n    binary: {\n      data: item.binary[binaryKey]\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        1616
+      ],
+      "id": "195410c8-5b4d-4ddf-bc3e-fd58cd8ae892",
+      "name": "Convert image to binary3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/medias/upload-file",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.ghlAPIkey }}"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.pageTitle }}_{{ $now }}.jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1b29050-afa3-40e4-860d-ec0d04d45103",
+      "name": "Upload AI generated image to GHL2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3008,
+        1808
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2608,
+        1808
+      ],
+      "id": "e771bfa3-03c2-40bc-887b-f2929b5e37dc",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "candidates[0].content.parts[1].inlineData.data",
+              "renameField": true,
+              "outputFieldName": "data"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].pageTitles\"]",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "body.forms[0].ghlApiKeys",
+              "renameField": true,
+              "outputFieldName": "ghlAPIkey"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].pages\"]",
+              "renameField": true,
+              "outputFieldName": "pageID"
+            }
+          ]
+        },
+        "options": {
+          "includeBinaries": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        1808
+      ],
+      "id": "57f93a95-f2b1-4706-8ea5-9952bc53ba38",
+      "name": "Aggregate3"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "body.forms[0].postPrompt",
+              "renameField": true,
+              "outputFieldName": "text"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].pageTitles\"]",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].platform\"]",
+              "renameField": true,
+              "outputFieldName": "platform"
+            },
+            {
+              "fieldToAggregate": "[\"body.forms[0].imagePrompt\"]",
+              "renameField": true,
+              "outputFieldName": "imagePrompt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        864,
+        1616
+      ],
+      "id": "c49a471e-2521-48ae-b8ee-c70c24980fc0",
+      "name": "Aggregate - set content prompt variable key"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        608,
+        1616
+      ],
+      "id": "62708382-31b8-4e15-9c13-1da5a6f0e266",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.forms[0].metaPageIds, body.forms[0].ghlLocationIds, body.forms[0].ghlApiKeys, body.forms[0].imagePrompt, body.forms[0].platform",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        320,
+        1616
+      ],
+      "id": "dfee91ae-5bc1-47dd-983b-42a633644912",
+      "name": "Split Out3"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        1616
+      ],
+      "id": "14d792b1-f1f1-4b05-8973-f5f38b3d315c",
+      "name": "Wait - 30secs1"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        1424
+      ],
+      "id": "ed1a84e0-2fc3-4f91-beec-88eeae2904bf",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c0c97b2-cefc-46fc-a8b2-c02e741e5faa",
+              "name": "url",
+              "value": "={{ String($json.url) }}",
+              "type": "string"
+            },
+            {
+              "id": "bf0248f6-7fd7-465b-9b44-a2ea68f137be",
+              "name": "pageID",
+              "value": "={{ String($json.pageID) }}",
+              "type": "string"
+            },
+            {
+              "id": "a471bd22-b379-4cda-96ff-bc7a2303200d",
+              "name": "pageTitle",
+              "value": "={{ String($json.pageTitle) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3200,
+        1808
+      ],
+      "id": "e6c75b88-1742-4aba-b2e0-dfcaf21bf9fb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "pageTitle",
+              "renameField": true,
+              "outputFieldName": "pageTitle"
+            },
+            {
+              "fieldToAggregate": "pageID",
+              "renameField": true,
+              "outputFieldName": "pageID"
+            },
+            {
+              "fieldToAggregate": "url",
+              "renameField": true,
+              "outputFieldName": "url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3200,
+        1632
+      ],
+      "id": "9cd0e445-20d5-46d9-b177-2e2d462433ad",
+      "name": "Aggregate4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3008,
+        1632
+      ],
+      "id": "6f778652-c93a-48ca-b27d-56591718f505",
+      "name": "Merge4"
+    },
+    {
+      "parameters": {
+        "description": "Call this to simply the output for Gemini prompt requirement",
+        "jsCode": "return String(query || \"\")\n  .replace(/[^\\x00-\\x7F]/g, \"\")\n  .replace(/[^a-zA-Z0-9 ]/g, \"\")\n  .replace(/\\s+/g, \" \")\n  .trim();\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1712,
+        1792
+      ],
+      "id": "7e1af4c8-f29e-4b04-9ce3-8abc4cc61862",
+      "name": "Code Tool1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c513faf2-448a-4082-b50d-8cfec122c469",
+              "leftValue": "={{ $json.body.forms[0].mediaType }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "12a26a22-1c81-4029-986f-0c66c248112c",
+              "leftValue": "={{ $json.body.forms[0].imagePrompt }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        1488
+      ],
+      "id": "403b1b31-0cb4-4762-81b8-e63761aaafb0",
+      "name": "If - IMAGE prompt is blank and no upload1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1472,
+        768
+      ],
+      "id": "9ce84459-de57-4e0c-921e-369a37a0e29f",
+      "name": "Merge - platform + output"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        1616
+      ],
+      "id": "529d24cd-399a-47fd-a4fe-aecf41554c7b",
+      "name": "Wait 30 secs 1"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        768
+      ],
+      "id": "98a8c889-285a-40e1-b02a-4316fa360156",
+      "name": "Wait -  30 secs"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "change-to-gemini-api-key"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\"text\": \"{{ $json.output }}\"}]\n  }],\n  \"generationConfig\": {\n    \"responseModalities\": [\"TEXT\", \"IMAGE\"],\n    \"imageConfig\": {\n      \"aspectRatio\": \"1:1\",\n      \"imageSize\": \"2K\"\n    },\n    \"temperature\": 0.4,\n    \"topP\": 0.95,\n    \"topK\": 32\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2208,
+        1424
+      ],
+      "id": "afeb6288-eadf-4622-9b75-5e695ef06863",
+      "name": "HTTP Request - Gemini 3.1 Flash Image2",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "change-to-gemini-api-key"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\"text\": \"{{ $json.output }}\"}]\n  }],\n  \"generationConfig\": {\n    \"responseModalities\": [\"TEXT\", \"IMAGE\"],\n    \"imageConfig\": {\n      \"aspectRatio\": \"1:1\",\n      \"imageSize\": \"2K\"\n    },\n    \"temperature\": 0.4,\n    \"topP\": 0.95,\n    \"topK\": 32\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2624,
+        608
+      ],
+      "id": "b44740dc-d2d3-4d2e-824b-a62746d7280b",
+      "name": "HTTP Request - Gemini 3.1 Flash Image",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "={{ $json.output }}",
+        "options": {
+          "sampleCount": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2432,
+        768
+      ],
+      "id": "136e6815-6ef8-4d20-a84b-3b8b0a1968b0",
+      "name": "Generate an image",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and convert base64 image data to binary\nfor (const item of $input.all()) {\n  const parts = item.json.candidates[0].content.parts;\n  // Find the part with inlineData (image)\n  let base64Data = null;\n  let mimeType = null;\n  for (const part of parts) {\n    if (part.inlineData) {\n      base64Data = part.inlineData.data;\n      mimeType = part.inlineData.mimeType;\n      break;\n    }\n  }\n  if (!base64Data) {\n    throw new Error('No image found in response');\n  }\n  \n  // Keep as base64 string - n8n handles the conversion\n  item.binary = {\n    data: {\n      data: base64Data,  // ← Changed: Keep as string, not Buffer\n      mimeType: mimeType || 'image/png',\n      fileName: 'generated-image.png',\n      fileExtension: 'png'  // ← Added: Helps n8n identify file type\n    }\n  };\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3008,
+        608
+      ],
+      "id": "741dac1f-82a4-43d4-8b69-fe464a34d181",
+      "name": "Convert image to binary | USED WITH MANUAL HTTP REQUEST",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "={{ JSON.stringify($json.output) }}",
+        "options": {
+          "sampleCount": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        1616
+      ],
+      "id": "ac465144-2993-4c30-b934-24a104d4d365",
+      "name": "Generate an image1",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and convert base64 image data to binary\nfor (const item of $input.all()) {\n  const parts = item.json.candidates[0].content.parts;\n  // Find the part with inlineData (image)\n  let base64Data = null;\n  let mimeType = null;\n  for (const part of parts) {\n    if (part.inlineData) {\n      base64Data = part.inlineData.data;\n      mimeType = part.inlineData.mimeType;\n      break;\n    }\n  }\n  if (!base64Data) {\n    throw new Error('No image found in response');\n  }\n  \n  // Keep as base64 string - n8n handles the conversion\n  item.binary = {\n    data: {\n      data: base64Data,  // ← Changed: Keep as string, not Buffer\n      mimeType: mimeType || 'image/png',\n      fileName: 'generated-image.png',\n      fileExtension: 'png'  // ← Added: Helps n8n identify file type\n    }\n  };\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        1440
+      ],
+      "id": "9ab86265-2bf5-4baf-95bd-593a626654a1",
+      "name": "Convert image to binary - USED WITH MANUAL HTTP REQUEST",
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Aggregate - set image prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Gemini image prompt writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model - main content2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - content writer1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - content writer1": {
+      "main": [
+        [
+          {
+            "node": "Merge - platform + output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model - main content5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Gemini image prompt writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Gemini image prompt writer": {
+      "main": [
+        [
+          {
+            "node": "Wait -  30 secs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - IMAGE prompt is blank and no upload": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If - IMAGE prompt is blank and no upload1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert image to binary": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "If - IMAGE prompt is blank and no upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload AI generated image to GHL": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Upload AI generated image to GHL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Aggregate - set content prompt variable key4": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - content writer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Aggregate - set content prompt variable key4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge - platform + output",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook from custom ui": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 30secs": {
+      "main": [
+        [
+          {
+            "node": "Convert image to binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gemini image prompt writer",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model - main content11": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Gemini image prompt writer2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Gemini image prompt writer2": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 secs 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert image to binary3": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload AI generated image to GHL2": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Aggregate3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate3": {
+      "main": [
+        [
+          {
+            "node": "Upload AI generated image to GHL2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Aggregate - set content prompt variable key": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Gemini image prompt writer2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Aggregate - set content prompt variable key",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 30secs1": {
+      "main": [
+        [
+          {
+            "node": "Convert image to binary3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "Aggregate4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gemini image prompt writer2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - IMAGE prompt is blank and no upload1": {
+      "main": [
+        [
+          {
+            "node": "Split Out3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge - platform + output": {
+      "main": [
+        [
+          {
+            "node": "Aggregate - set image prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 secs 1": {
+      "main": [
+        [
+          {
+            "node": "Generate an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait -  30 secs": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Wait - 30secs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image1": {
+      "main": [
+        [
+          {
+            "node": "Wait - 30secs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
